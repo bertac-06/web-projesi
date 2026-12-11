@@ -1,106 +1,261 @@
-// Butonu ve geçmiş listesini HTML'den seçiyoruz
+// DOM Elemanları
 const olusturBtn = document.getElementById('olusturBtn');
+const temizleBtn = document.getElementById('temizleBtn');
 const gecmisListe = document.getElementById('gecmisListe');
+const aramaInput = document.getElementById('aramaInput');
+const siralamaSelect = document.getElementById('siralamaSelect');
+const filtreSelect = document.getElementById('filtreSelect');
 
-// Sayfa ilk yüklendiğinde hafızadaki (localStorage) geçmişi getir
-document.addEventListener('DOMContentLoaded', gecmisleriYukle);
+// Menü Elemanları
+const navAnaSayfa = document.getElementById('navAnaSayfa');
+const navSablonlar = document.getElementById('navSablonlar');
+const navAyarlar = document.getElementById('navAyarlar');
+const anaSayfaAlani = document.getElementById('anaSayfaAlani');
+const sablonlarAlani = document.getElementById('sablonlarAlani');
+const sablonListesi = document.getElementById('sablonListesi');
 
-// "Şablonu Oluştur Ve Kopyala" butonuna tıklandığında çalışacak işlemler
+// Hazır Şablon Verileri
+const hazirSablonlar = [
+    {
+        baslik: "Web Uygulaması MVP",
+        aciklama: "Frontend odaklı hızlı prototip geliştirmek için yapılandırılmış prompt.",
+        baglam: "Bilgisayar programcılığı öğrencisiyim, modern bir web arayüzü geliştiriyorum.",
+        amac: "Kullanıcı dostu bir görev takip uygulaması geliştirmek istiyorum.",
+        sinirlar: "Backend kullanılmayacak, veriler sadece LocalStorage üzerinde tutulacak.",
+        cikti: "Adım adım klasör yapısını ve temel MVP özelliklerini listele."
+    },
+    {
+        baslik: "Kod Hata Ayıklama (Debug)",
+        aciklama: "Hatalı çalışan kod bloklarını analiz ettirmek ve çözüm bulmak için.",
+        baglam: "JavaScript ve DOM manipülasyonu kullanarak bir proje geliştiriyorum.",
+        amac: "Koddaki mantık ve sözdizimi hatalarını tespit edip düzeltmek.",
+        sinirlar: "Harici kütüphane ekleme, sadece saf (Vanilla) JavaScript kullan.",
+        cikti: "Hatanın nedenini kısaca açıkla ve düzeltilmiş tam kodu paylaş."
+    },
+    {
+        baslik: "Veritabanı Tasarımı",
+        aciklama: "MySQL tabloları ve ilişkilerini oluşturmak için hazır kalıp.",
+        baglam: "Masaüstü otomasyon projesi için ilişkisel veritabanı tasarlıyorum.",
+        amac: "Öğrenci, ders ve not bilgilerini tutacak normalize edilmiş tablolar kurmak.",
+        sinirlar: "MySQL sözdizimine uygun olmalı ve Foreign Key ilişkileri tanımlanmalı.",
+        cikti: "CREATE TABLE SQL sorgularını ve örnek INSERT verilerini oluştur."
+    },
+    {
+        baslik: "Ders Özeti ve Sınav Hazırlık",
+        aciklama: "Teknik konuları sınava yönelik özetlemek için ideal şablon.",
+        baglam: "Üniversite sınavlarına hazırlanan bir yazılım öğrencisiyim.",
+        amac: "Nesne Yönelik Programlama (OOP) temel kavramlarını hızlıca tekrar etmek.",
+        sinirlar: "Çok uzun akademik tanımlar yerine kısa ve akılda kalıcı örnekler ver.",
+        cikti: "Madde madde özet çıkar ve 3 adet örnek sınav sorusu hazırla."
+    }
+];
+
+// Bildirim Gösterme Fonksiyonu
+function bildirimGoster(mesaj) {
+    const toast = document.getElementById('toast');
+    toast.innerText = mesaj;
+    toast.classList.add('show');
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 2500);
+}
+
+// Sayfa Yüklenince
+document.addEventListener('DOMContentLoaded', () => {
+    gecmisleriYukle();
+    sablonlariOlustur();
+});
+
+// Arama, Sıralama ve Filtreleme Dinleyicileri
+aramaInput.addEventListener('input', gecmisleriYukle);
+siralamaSelect.addEventListener('change', gecmisleriYukle);
+filtreSelect.addEventListener('change', gecmisleriYukle);
+
+// Menü Geçişleri
+navAnaSayfa.addEventListener('click', () => {
+    navAnaSayfa.classList.add('active');
+    navSablonlar.classList.remove('active');
+    anaSayfaAlani.style.display = 'block';
+    sablonlarAlani.style.display = 'none';
+});
+
+navSablonlar.addEventListener('click', () => {
+    navSablonlar.classList.add('active');
+    navAnaSayfa.classList.remove('active');
+    anaSayfaAlani.style.display = 'none';
+    sablonlarAlani.style.display = 'block';
+});
+
+navAyarlar.addEventListener('click', () => {
+    if (confirm("Tüm geçmiş kayıtlarını temizlemek ister misiniz?")) {
+        localStorage.removeItem('promptGecmisiV2');
+        gecmisleriYukle();
+        bildirimGoster("Tüm geçmiş temizlendi!");
+    }
+});
+
+// Formu Temizle Butonu
+temizleBtn.addEventListener('click', () => {
+    document.getElementById('baglam').value = '';
+    document.getElementById('amac').value = '';
+    document.getElementById('sinirlar').value = '';
+    document.getElementById('cikti').value = '';
+    bildirimGoster("Form alanları temizlendi.");
+});
+
+// Prompt Oluştur ve Kopyala
 olusturBtn.addEventListener('click', () => {
-    // Metin kutularına girilen yazıları alıyoruz
-    const baglam = document.getElementById('baglam').value;
-    const amac = document.getElementById('amac').value;
-    const sinirlar = document.getElementById('sinirlar').value;
-    const cikti = document.getElementById('cikti').value;
+    const baglam = document.getElementById('baglam').value.trim();
+    const amac = document.getElementById('amac').value.trim();
+    const sinirlar = document.getElementById('sinirlar').value.trim();
+    const cikti = document.getElementById('cikti').value.trim();
 
-    // Eğer kutular boşsa uyarı ver
-    if(!baglam || !amac) {
-        alert("Lütfen en azından Bağlam ve Amaç alanlarını doldur!");
+    if (!baglam || !amac) {
+        bildirimGoster("Lütfen en az Bağlam ve Amaç alanlarını doldurun!");
         return;
     }
 
-    // Girilen değerleri alt alta, düzenli bir prompt metni haline getiriyoruz
     const olusturulanPrompt = `Bağlam: ${baglam}\nAmaç: ${amac}\nSınırlar: ${sinirlar}\nBeklenen Çıktı: ${cikti}`;
 
-    // Metni panoya (kopyala-yapıştır hafızasına) kopyala
     navigator.clipboard.writeText(olusturulanPrompt).then(() => {
-        alert("Prompt başarıyla oluşturuldu ve kopyalandı!");
-        
-        // Metni tarayıcı hafızasına (localStorage) kaydet
-        promptuKaydet(olusturulanPrompt);
-        
-        // İşlem bitince kutuların içini temizle
+        bildirimGoster("Prompt oluşturuldu ve panoya kopyalandı!");
+        promptuKaydet(olusturulanPrompt, amac);
+
         document.getElementById('baglam').value = '';
         document.getElementById('amac').value = '';
         document.getElementById('sinirlar').value = '';
         document.getElementById('cikti').value = '';
-    }).catch(err => {
-        alert("Kopyalama sırasında bir hata oluştu.");
+    }).catch(() => {
+        bildirimGoster("Kopyalama sırasında bir hata oluştu.");
     });
 });
 
-// LocalStorage'a kaydetme fonksiyonu
-function promptuKaydet(metin) {
-    // Hafızada daha önceden kaydedilmiş verileri kontrol et
-    let gecmis = localStorage.getItem('promptGecmisi');
-    
-    if (gecmis === null) {
-        gecmis = []; // Eğer hiç kayıt yoksa boş bir dizi oluştur
-    } else {
-        gecmis = JSON.parse(gecmis); // Varsa veriyi okunabilir hale getir
-    }
+// LocalStorage Kayıt
+function promptuKaydet(metin, baslik) {
+    let gecmis = JSON.parse(localStorage.getItem('promptGecmisiV2')) || [];
 
-    // Yeni promptu listenin en başına ekle
-    gecmis.unshift(metin); 
-    
-    // Sağ menü çok dolmasın diye sadece son 5 kaydı tutalım
-    if(gecmis.length > 5) {
-        gecmis.pop(); // 5'ten fazlaysa en eskisini sil
-    }
+    const yeniKayit = {
+        id: Date.now(),
+        baslik: baslik,
+        metin: metin,
+        favori: false,
+        tarih: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+    };
 
-    // Güncellenmiş listeyi tekrar localStorage'a kaydet
-    localStorage.setItem('promptGecmisi', JSON.stringify(gecmis));
-    
-    // Sağ taraftaki menüyü güncelle
-    gecmisleriYukle(); 
+    gecmis.unshift(yeniKayit);
+    localStorage.setItem('promptGecmisiV2', JSON.stringify(gecmis));
+    gecmisleriYukle();
 }
 
-// Geçmişi sağ menüye (ekrana) yazdırma fonksiyonu
+// Geçmişi Arama, Sıralama ve Filtreleme ile Ekrana Yazdırma
 function gecmisleriYukle() {
-    let gecmis = localStorage.getItem('promptGecmisi');
-    
-    // Geçmiş boşsa varsayılan metni göster
-    if (gecmis === null || JSON.parse(gecmis).length === 0) {
-        gecmisListe.innerHTML = '<p class="empty-text">Henüz kaydedilmiş bir prompt yok.</p>';
+    let gecmis = JSON.parse(localStorage.getItem('promptGecmisiV2')) || [];
+    const aranan = aramaInput.value.toLowerCase().trim();
+    const siralama = siralamaSelect.value;
+    const filtre = filtreSelect.value;
+
+    // 1. Arama Filtresi
+    if (aranan) {
+        gecmis = gecmis.filter(item => item.metin.toLowerCase().includes(aranan));
+    }
+
+    // 2. Favori Filtresi
+    if (filtre === 'favori') {
+        gecmis = gecmis.filter(item => item.favori === true);
+    }
+
+    // 3. Sıralama (En Yeni / En Eski)
+    if (siralama === 'eski') {
+        gecmis = [...gecmis].reverse();
+    }
+
+    if (gecmis.length === 0) {
+        gecmisListe.innerHTML = '<p class="empty-text">Eşleşen veya kaydedilmiş prompt bulunamadı.</p>';
         return;
     }
 
-    gecmis = JSON.parse(gecmis);
-    gecmisListe.innerHTML = ''; // İçeriği temizle ki üst üste binmesin
+    gecmisListe.innerHTML = '';
 
-    // Hafızadaki her bir kayıt için sağ menüde yeni bir kutucuk oluştur
     gecmis.forEach((item) => {
-        const gecmisKutusu = document.createElement('div');
-        
-        // Kutuya CSS özellikleri veriyoruz
-        gecmisKutusu.style.backgroundColor = '#1a1d2d';
-        gecmisKutusu.style.padding = '12px';
-        gecmisKutusu.style.borderRadius = '6px';
-        gecmisKutusu.style.border = '1px solid #2a2e40';
-        gecmisKutusu.style.color = '#a0a4b8';
-        gecmisKutusu.style.fontSize = '12px';
-        gecmisKutusu.style.cursor = 'pointer';
-        gecmisKutusu.style.marginBottom = '10px';
-        
-        // Metin çok uzunsa sadece ilk 35 karakterini gösterip sonuna üç nokta ekle
-        gecmisKutusu.innerText = item.substring(0, 35) + '...';
-        
-        // Kullanıcı geçmişteki öğeye tıklarsa onu tekrar kopyalasın
-        gecmisKutusu.addEventListener('click', () => {
-            navigator.clipboard.writeText(item);
-            alert("Geçmişteki prompt tekrar kopyalandı!");
+        const kart = document.createElement('div');
+        kart.className = 'history-card';
+
+        kart.innerHTML = `
+            <div class="history-card-text" title="Kopyalamak için tıkla">
+                <strong>${item.baslik.substring(0, 30)}</strong><br>
+                <span>${item.metin.substring(0, 55)}...</span>
+            </div>
+            <div class="history-card-footer">
+                <span class="history-date">${item.tarih}</span>
+                <div class="card-actions">
+                    <button class="icon-btn fav-btn ${item.favori ? 'fav-active' : ''}" title="Favorilere Ekle">★</button>
+                    <button class="icon-btn copy-btn" title="Kopyala">Kopyala</button>
+                    <button class="icon-btn del-btn" title="Sil">Sil</button>
+                </div>
+            </div>
+        `;
+
+        // Metne veya Kopyala butonuna tıklayınca kopyala
+        const kopyalaIslevi = () => {
+            navigator.clipboard.writeText(item.metin);
+            bildirimGoster("Prompt tekrar kopyalandı!");
+        };
+        kart.querySelector('.history-card-text').addEventListener('click', kopyalaIslevi);
+        kart.querySelector('.copy-btn').addEventListener('click', kopyalaIslevi);
+
+        // Favori Butonu
+        kart.querySelector('.fav-btn').addEventListener('click', () => {
+            favoriDegistir(item.id);
         });
 
-        gecmisListe.appendChild(gecmisKutusu);
+        // Sil Butonu
+        kart.querySelector('.del-btn').addEventListener('click', () => {
+            kayitSil(item.id);
+        });
+
+        gecmisListe.appendChild(kart);
+    });
+}
+
+// Favori Durumu Değiştirme
+function favoriDegistir(id) {
+    let gecmis = JSON.parse(localStorage.getItem('promptGecmisiV2')) || [];
+    gecmis = gecmis.map(item => {
+        if (item.id === id) item.favori = !item.favori;
+        return item;
+    });
+    localStorage.setItem('promptGecmisiV2', JSON.stringify(gecmis));
+    gecmisleriYukle();
+}
+
+// Kayıt Silme
+function kayitSil(id) {
+    let gecmis = JSON.parse(localStorage.getItem('promptGecmisiV2')) || [];
+    gecmis = gecmis.filter(item => item.id !== id);
+    localStorage.setItem('promptGecmisiV2', JSON.stringify(gecmis));
+    gecmisleriYukle();
+    bildirimGoster("Kayıt silindi.");
+}
+
+// Hazır Şablonları Ekrana Basma
+function sablonlariOlustur() {
+    sablonListesi.innerHTML = '';
+    hazirSablonlar.forEach(sablon => {
+        const kart = document.createElement('div');
+        kart.className = 'template-card';
+        kart.innerHTML = `
+            <h4>${sablon.baslik}</h4>
+            <p>${sablon.aciklama}</p>
+        `;
+        kart.addEventListener('click', () => {
+            document.getElementById('baglam').value = sablon.baglam;
+            document.getElementById('amac').value = sablon.amac;
+            document.getElementById('sinirlar').value = sablon.sinirlar;
+            document.getElementById('cikti').value = sablon.cikti;
+
+            navAnaSayfa.click();
+            bildirimGoster(`"${sablon.baslik}" şablonu forma aktarıldı!`);
+        });
+        sablonListesi.appendChild(kart);
     });
 }

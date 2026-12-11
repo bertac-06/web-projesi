@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,54 +13,82 @@
         <h2>PromptArch</h2>
         <nav>
             <ul>
-                <li>Ana Sayfa</li>
-                <li>Şablonlar</li>
-                <li>Ayarlar</li>
+                <li id="navAnaSayfa" class="active">Ana Sayfa</li>
+                <li id="navSablonlar">Şablonlar</li>
+                <li id="navAyarlar">Ayarlar</li>
             </ul>
         </nav>
     </aside>
 
-    <!-- Sağ İçerik Alanı -->
+    <!-- Orta İçerik Alanı -->
     <main class="content">
-        <h1>Prompt Mimarisi (PromptArch)</h1>
-        <!-- Form alanları buraya gelecek -->
-      
-        <div class="form-container">
-            <div class="form-group">
-                <label>Bağlam (Örn: Ön lisans öğrencisiyim...)</label>
-                <input type="text" id="baglam">
+        <!-- Ana Sayfa Görünümü -->
+        <div id="anaSayfaAlani">
+            <h1>Prompt Mimarisi (PromptArch)</h1>
+            <div class="form-container">
+                <div class="form-group">
+                    <label>Bağlam (Örn: Ön lisans öğrencisiyim...)</label>
+                    <input type="text" id="baglam" placeholder="Rolünü veya durumunu yaz...">
+                </div>
+                
+                <div class="form-group">
+                    <label>Amaç (Örn: Görev takip uygulaması yapmak istiyorum...)</label>
+                    <input type="text" id="amac" placeholder="Ne elde etmek istiyorsun?">
+                </div>
+                
+                <div class="form-group">
+                    <label>Sınırlar (Örn: Backend yok, sadece LocalStorage...)</label>
+                    <input type="text" id="sinirlar" placeholder="Kısıtlamalar veya kurallar...">
+                </div>
+                
+                <div class="form-group">
+                    <label>Beklenen Çıktı (Örn: Bana MVP özellikleri öner...)</label>
+                    <textarea id="cikti" rows="4" placeholder="Nasıl bir formatta yanıt bekliyorsun?"></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" id="temizleBtn" class="clear-btn">Formu Temizle</button>
+                    <button type="button" id="olusturBtn" class="submit-btn">Şablonu Oluştur Ve Kopyala</button>
+                </div>
             </div>
-            
-            <div class="form-group">
-                <label>Amaç (Örn: Görev takip uygulaması yapmak istiyorum...)</label>
-                <input type="text" id="amac">
-            </div>
-            
-            <div class="form-group">
-                <label>Sınırlar (Örn: Backend yok, sadece LocalStorage...)</label>
-                <input type="text" id="sinirlar">
-            </div>
-            
-            <div class="form-group">
-                <label>Beklenen Çıktı (Örn: Bana MVP özellikleri öner...)</label>
-                <textarea id="cikti" rows="4"></textarea>
-            </div>
-            
-            <button id="olusturBtn" class="submit-btn">Şablonu Oluştur Ve Kopyala</button>
+        </div>
+
+        <!-- Şablonlar Görünümü (Yeni Kullanıcı Etkileşimi) -->
+        <div id="sablonlarAlani" style="display: none;">
+            <h1>Hazır Prompt Şablonları</h1>
+            <p class="subtitle">Kullanmak istediğin şablona tıkla, form alanları otomatik dolsun!</p>
+            <div id="sablonListesi" class="template-grid"></div>
         </div>
     </main>
 
-    <!-- Sağ Menü (Geçmiş Alanı) -->
+    <!-- Sağ Menü (Geçmiş, Arama ve Filtreleme Alanı) -->
     <aside class="right-sidebar">
         <h3>Son Oluşturulanlar</h3>
+        
+        <!-- Arama ve Filtreleme Kontrolleri -->
+        <div class="filter-controls">
+            <input type="text" id="aramaInput" placeholder="Geçmişte ara...">
+            <div class="filter-row">
+                <select id="siralamaSelect">
+                    <option value="yeni">En Yeni</option>
+                    <option value="eski">En Eski</option>
+                </select>
+                <select id="filtreSelect">
+                    <option value="hepsi">Tümü</option>
+                    <option value="favori">Sadece Favoriler ★</option>
+                </select>
+            </div>
+        </div>
+
         <div id="gecmisListe" class="history-list">
-            <!-- LocalStorage ile buraya geçmiş promptlar eklenecek -->
             <p class="empty-text">Henüz kaydedilmiş bir prompt yok.</p>
-       
         </div>
     </aside>
 </div>
+
+<!-- Bildirim Kutusu (Toast) -->
+<div id="toast" class="toast"></div>
     
-    <script src="app.js"></script>
+<script src="app.js"></script>
 </body>
-</html> 
+</html>
