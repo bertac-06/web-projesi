@@ -1,10 +1,14 @@
 // DOM Elemanları
 const olusturBtn = document.getElementById('olusturBtn');
 const temizleBtn = document.getElementById('temizleBtn');
+const listeleBtn = document.getElementById('listeleBtn');
 const gecmisListe = document.getElementById('gecmisListe');
 const aramaInput = document.getElementById('aramaInput');
 const siralamaSelect = document.getElementById('siralamaSelect');
 const filtreSelect = document.getElementById('filtreSelect');
+
+// Liste Görünürlük Durumu
+let listeAcik = false;
 
 // Menü Elemanları
 const navAnaSayfa = document.getElementById('navAnaSayfa');
@@ -60,16 +64,38 @@ function bildirimGoster(mesaj) {
     }, 2500);
 }
 
-// Sayfa Yüklenince
+// Sayfa Yüklenince (Otomatik listeleme kaldırıldı, sadece şablonlar yüklenir)
 document.addEventListener('DOMContentLoaded', () => {
-    gecmisleriYukle();
     sablonlariOlustur();
 });
 
+// Listele / Gizle Butonu
+listeleBtn.addEventListener('click', () => {
+    listeAcik = !listeAcik;
+    if (listeAcik) {
+        listeleBtn.innerText = 'Gizle';
+        gecmisleriYukle();
+        bildirimGoster("Kayıtlar listelendi.");
+    } else {
+        listeleBtn.innerText = 'Listele';
+        gecmisListe.innerHTML = '<p class="empty-text">Kayıtları görüntülemek için "Listele" butonuna basın.</p>';
+    }
+});
+
 // Arama, Sıralama ve Filtreleme Dinleyicileri
-aramaInput.addEventListener('input', gecmisleriYukle);
-siralamaSelect.addEventListener('change', gecmisleriYukle);
-filtreSelect.addEventListener('change', gecmisleriYukle);
+aramaInput.addEventListener('input', () => {
+    if (!listeAcik) {
+        listeAcik = true;
+        listeleBtn.innerText = 'Gizle';
+    }
+    gecmisleriYukle();
+});
+siralamaSelect.addEventListener('change', () => {
+    if (listeAcik) gecmisleriYukle();
+});
+filtreSelect.addEventListener('change', () => {
+    if (listeAcik) gecmisleriYukle();
+});
 
 // Menü Geçişleri
 navAnaSayfa.addEventListener('click', () => {
@@ -89,7 +115,7 @@ navSablonlar.addEventListener('click', () => {
 navAyarlar.addEventListener('click', () => {
     if (confirm("Tüm geçmiş kayıtlarını temizlemek ister misiniz?")) {
         localStorage.removeItem('promptGecmisiV2');
-        gecmisleriYukle();
+        if (listeAcik) gecmisleriYukle();
         bildirimGoster("Tüm geçmiş temizlendi!");
     }
 });
@@ -144,7 +170,11 @@ function promptuKaydet(metin, baslik) {
 
     gecmis.unshift(yeniKayit);
     localStorage.setItem('promptGecmisiV2', JSON.stringify(gecmis));
-    gecmisleriYukle();
+
+    // Yeni kayıt eklendiğinde liste açıksa günceller, kapalıysa kullanıcı Listele'ye basınca görür
+    if (listeAcik) {
+        gecmisleriYukle();
+    }
 }
 
 // Geçmişi Arama, Sıralama ve Filtreleme ile Ekrana Yazdırma

@@ -8,17 +8,21 @@
 </head>
 <body>
    <div class="container">
+    
     <!-- Sol Menü -->
-    <aside class="sidebar"> 
-        <h2>PromptArch</h2>
-        <nav>
-            <ul>
-                <li id="navAnaSayfa" class="active">Ana Sayfa</li>
-                <li id="navSablonlar">Şablonlar</li>
-                <li id="navAyarlar">Ayarlar</li>
-            </ul>
-        </nav>
-    </aside>
+<aside class="sidebar">
+    <h2>PromptArch</h2>
+    <nav>
+        <ul>
+            <li id="navAnaSayfa" class="active">Ana Sayfa</li>
+            <li id="navSablonlar">Şablonlar</li>
+            <li id="navAyarlar">Ayarlar</li>
+        </ul>
+    </nav>
+    <a href="admin.html" style="display:block; padding:10px; background:#6366f1; color:#fff; text-align:center; border-radius:8px; text-decoration:none; margin-top:16px; font-weight:600;">
+        ⚙️ Yönetim Paneli
+    </a>
+</aside>
 
     <!-- Orta İçerik Alanı -->
     <main class="content">
@@ -63,7 +67,10 @@
 
     <!-- Sağ Menü (Geçmiş, Arama ve Filtreleme Alanı) -->
     <aside class="right-sidebar">
-        <h3>Son Oluşturulanlar</h3>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h3 style="margin: 0;">Son Oluşturulanlar</h3>
+            <button type="button" id="listeleBtn" class="icon-btn" style="padding: 6px 12px; background: #0095ff; color: white; border: none; border-radius: 6px; cursor: pointer;">Listele</button>
+        </div>
         
         <!-- Arama ve Filtreleme Kontrolleri -->
         <div class="filter-controls">
@@ -81,7 +88,7 @@
         </div>
 
         <div id="gecmisListe" class="history-list">
-            <p class="empty-text">Henüz kaydedilmiş bir prompt yok.</p>
+            <p class="empty-text">Kayıtları görüntülemek için "Listele" butonuna basın.</p>
         </div>
     </aside>
 </div>

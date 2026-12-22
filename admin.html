@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptArch - Yönetim Paneli (Admin)</title>
+    <style>
+        :root {
+            --bg-dark: #07080d;
+            --bg-card: #0f111a;
+            --bg-hover: #1a1d2d;
+            --border-color: #23273a;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --warning: #f59e0b;
+            --success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 1. Sol Dikey Navigasyon Menüsü */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-card);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 32px;
+            padding-left: 12px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand span {
+            color: var(--accent);
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-btn {
+            width: 100%;
+            text-align: left;
+            padding: 12px 16px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background-color: var(--bg-hover);
+            color: var(--text-main);
+        }
+
+        .nav-btn.active {
+            border-left: 3px solid var(--accent);
+        }
+
+        .back-home-btn {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            background-color: var(--accent);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.2s;
+            margin-top: auto;
+        }
+
+        .back-home-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Ana İçerik Alanı */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 32px;
+            width: calc(100% - 260px);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-header h1 {
+            font-size: 1.6rem;
+        }
+
+        /* İstatistik Kartları */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .stat-card .title {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Kart Yapısı (Form & Tablo) */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            color: var(--text-main);
+        }
+
+        /* Form Stilleri (Create / Update) */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .form-group label .req {
+            color: var(--danger);
+        }
+
+        input[type="text"], select, textarea {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        input[type="text"]:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 75px;
+        }
+
+        .form-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-edit {
+            background-color: var(--warning);
+            color: #000;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .btn-delete {
+            background-color: var(--danger);
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        /* Tablo Stilleri (Read) */
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+
+        .search-input {
+            width: 300px;
+            max-width: 100%;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        tr:hover {
+            background-color: var(--bg-hover);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            background-color: rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+        }
+
+        .badge-fav {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        /* Bildirim (Toast) */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: var(--success);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sol Dikey Navigasyon Menüsü -->
+    <aside class="sidebar">
+        <div class="brand">⚡ Prompt<span>Arch</span> Admin</div>
+        <ul class="nav-menu">
+            <li>
+                <button class="nav-btn active" onclick="showSection('dashboard', this)">
+                    📊 Dashboard
+                </button>
+            </li>
+            <li>
+                <button class="nav-btn" onclick="showSection('form-section', this)">
+                    ➕ Yeni Prompt Ekle
+                </button>
+            </li>
+            <li>
+                <button class="nav-btn" onclick="showSection('list-section', this)">
+                    📋 Tüm Kayıtlar (CRUD)
+                </button>
+            </li>
+        </ul>
+        <a href="index.html" class="back-home-btn">← Ana Siteye Dön</a>
+    </aside>
+
+    <!-- Sağ Ana İçerik -->
+    <main class="main-content">
+
+        <!-- 1. DASHBOARD SEKMESİ -->
+        <section id="dashboard" class="section active">
+            <div class="page-header">
+                <h1>Yönetim Paneli Özeti</h1>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="title">Toplam Kayıtlı Prompt</div>
+                    <div class="value" id="stat-total">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="title">Favori Prompt Sayısı</div>
+                    <div class="value" id="stat-fav">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="title">Farklı Kategori Sayısı</div>
+                    <div class="value" id="stat-cat">0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Son Eklenen Kayıtlar</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Başlık</th>
+                                <th>Kategori</th>
+                                <th>Tarih</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-table-body">
+                            <!-- Dinamik olarak doldurulacak -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. CREATE / UPDATE FORM SEKMESİ -->
+        <section id="form-section" class="section">
+            <div class="page-header">
+                <h1 id="form-title">Yeni Prompt Kaydı Ekle</h1>
+            </div>
+
+            <div class="card">
+                <form id="prompt-form" novalidate>
+                    <!-- Düzenleme sırasında ID tutmak için gizli alan -->
+                    <input type="hidden" id="edit-id" value="">
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="baslik">Prompt Başlığı <span class="req">*</span></label>
+                            <input type="text" id="baslik" placeholder="Örn: Java Swing Hata Ayıklama" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="kategori">Kategori <span class="req">*</span></label>
+                            <select id="kategori" required>
+                                <option value="">Kategori Seçiniz...</option>
+                                <option value="Yazılım & Kodlama">Yazılım & Kodlama</option>
+                                <option value="Tasarım & UI/UX">Tasarım & UI/UX</option>
+                                <option value="Akademik & Ödev">Akademik & Ödev</option>
+                                <option value="Günlük & Genel">Günlük & Genel</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="baglam">Bağlam (Context) <span class="req">*</span></label>
+                            <textarea id="baglam" placeholder="Modelin hangi rolde veya durumda olduğunu yazın..." required></textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="amac">Amaç (Goal) <span class="req">*</span></label>
+                            <textarea id="amac" placeholder="Yapay zekadan tam olarak ne yapmasını bekliyorsunuz?" required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sinirlar">Sınırlar / Kısıtlamalar <span class="req">*</span></label>
+                            <textarea id="sinirlar" placeholder="Örn: Sadece vanilla JS kullan, kısa anlat..." required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cikti">Beklenen Çıktı (Output) <span class="req">*</span></label>
+                            <textarea id="cikti" placeholder="Örn: Markdown tablo veya adım adım kod..." required></textarea>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                <input type="checkbox" id="favori"> Favori olarak işaretle
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submit-btn">Kaydet</button>
+                        <button type="button" class="btn btn-secondary" id="cancel-edit-btn" style="display: none;" onclick="resetForm()">İptal Et</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. READ / SEARCH / DELETE TABLO SEKMESİ -->
+        <section id="list-section" class="section">
+            <div class="page-header">
+                <h1>Tüm Kayıtları Yönet</h1>
+            </div>
+
+            <div class="card">
+                <div class="table-controls">
+                    <input type="text" id="search-input" class="search-input" placeholder="Tabloda ara (ID, başlık, kategori, bağlam)...">
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Başlık</th>
+                                <th>Kategori</th>
+                                <th>Bağlam (Özet)</th>
+                                <th>Durum</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body">
+                            <!-- Dinamik olarak doldurulacak -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="toast">İşlem başarılı!</div>
+
+    <script>
+        // Ana site ile ortak kullanılan localStorage anahtarı
+        const STORAGE_KEY = 'promptGecmisiV2';
+
+        // LocalStorage'dan verileri al
+        function getRecords() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            try {
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        // LocalStorage'a verileri kaydet
+        function saveRecords(records) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        }
+
+        // Benzersiz ID üretici
+        function generateId() {
+            return 'PA-' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 100);
+        }
+
+        // Bildirim gösterme
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.backgroundColor = isError ? 'var(--danger)' : 'var(--success)';
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+
+        // Sekmeler arası geçiş
+        function showSection(sectionId, btnElement) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+
+            if (btnElement) {
+                document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+                btnElement.classList.add('active');
+            }
+            renderAll();
+        }
+
+        // Tüm ekranları (Dashboard & Tablo) güncelle
+        function renderAll() {
+            const records = getRecords();
+            renderDashboard(records);
+            renderTable(records);
+        }
+
+        // 1. Dashboard istatistikleri ve son kayıtlar
+        function renderDashboard(records) {
+            document.getElementById('stat-total').textContent = records.length;
+            const favCount = records.filter(r => r.favori).length;
+            document.getElementById('stat-fav').textContent = favCount;
+
+            const uniqueCats = new Set(records.map(r => r.kategori).filter(Boolean));
+            document.getElementById('stat-cat').textContent = uniqueCats.size;
+
+            const recentBody = document.getElementById('recent-table-body');
+            recentBody.innerHTML = '';
+
+            // Son 5 kaydı ters sırayla göster
+            const recent = [...records].slice(-5).reverse();
+            if (recent.length === 0) {
+                recentBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Henüz kayıt bulunmuyor.</td></tr>';
+                return;
+            }
+
+            recent.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${item.id || '-'}</strong></td>
+                    <td>${item.baslik || '(Başlıksız)'}</td>
+                    <td><span class="badge">${item.kategori || 'Genel'}</span></td>
+                    <td>${item.tarih || '-'}</td>
+                `;
+                recentBody.appendChild(tr);
+            });
+        }
+
+        // 3. Tüm Kayıtlar Tablosu (Arama destekli)
+        function renderTable(records) {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const tbody = document.getElementById('admin-table-body');
+            tbody.innerHTML = '';
+
+            const filtered = records.filter(item => {
+                const text = `${item.id || ''} ${item.baslik || ''} ${item.kategori || ''} ${item.baglam || ''} ${item.amac || ''}`.toLowerCase();
+                return text.includes(query);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Eşleşen kayıt bulunamadı.</td></tr>';
+                return;
+            }
+
+            filtered.forEach(item => {
+                const tr = document.createElement('tr');
+                const baglamOzet = (item.baglam || '').length > 50 ? item.baglam.slice(0, 50) + '...' : (item.baglam || '-');
+                const safeId = item.id || '';
+
+                tr.innerHTML = `
+                    <td><strong>${safeId}</strong></td>
+                    <td>${item.baslik || '(Başlıksız)'}</td>
+                    <td><span class="badge">${item.kategori || 'Genel'}</span></td>
+                    <td>${baglamOzet}</td>
+                    <td>${item.favori ? '<span class="badge badge-fav">★ Favori</span>' : 'Normal'}</td>
+                    <td class="actions-cell">
+                        <button class="btn btn-edit" onclick="editRecord('${safeId}')">Düzenle</button>
+                        <button class="btn btn-delete" onclick="deleteRecord('${safeId}')">Sil</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Arama kutusu dinleyicisi
+        document.getElementById('search-input').addEventListener('input', () => {
+            renderTable(getRecords());
+        });
+
+        // 2 & 4. Form Gönderme (Create & Update)
+        document.getElementById('prompt-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const editId = document.getElementById('edit-id').value;
+            const baslik = document.getElementById('baslik').value.trim();
+            const kategori = document.getElementById('kategori').value.trim();
+            const baglam = document.getElementById('baglam').value.trim();
+            const amac = document.getElementById('amac').value.trim();
+            const sinirlar = document.getElementById('sinirlar').value.trim();
+            const cikti = document.getElementById('cikti').value.trim();
+            const favori = document.getElementById('favori').checked;
+
+            // Zorunlu alan kontrolü
+            if (!baslik || !kategori || !baglam || !amac || !sinirlar || !cikti) {
+                showToast('Lütfen tüm zorunlu (*) alanları doldurun!', true);
+                return;
+            }
+
+            const records = getRecords();
+            const tarih = new Date().toLocaleDateString('tr-TR') + ' ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+            if (editId) {
+                // Güncelleme (Update)
+        const idx = records.findIndex(r => String(r.id) === String(editId));
+                if (idx !== -1) {
+                    records[idx] = {
+                        ...records[idx],
+                        baslik, kategori, baglam, amac, sinirlar, cikti, favori,
+                        tarih: records[idx].tarih || tarih
+                    };
+                    saveRecords(records);
+                    showToast('Kayıt başarıyla güncellendi!');
+                }
+            } else {
+                // Yeni Ekleme (Create)
+                const newRecord = {
+                    id: generateId(),
+                    baslik, kategori, baglam, amac, sinirlar, cikti, favori,
+                    tarih
+                };
+                records.push(newRecord);
+                saveRecords(records);
+                showToast('Yeni prompt başarıyla eklendi!');
+            }
+
+            resetForm();
+            renderAll();
+            // İşlem sonrası tablo sekmesine yönlendir
+            const listBtn = document.querySelectorAll('.nav-btn')[2];
+            showSection('list-section', listBtn);
+        })
+          
+        function editRecord(id) {
+            const records = getRecords();
+            const item = records.find(r => String(r.id) === String(id));
+            if (!item) return;
+
+            document.getElementById('edit-id').value = item.id;
+            document.getElementById('baslik').value = item.baslik || '';
+            document.getElementById('kategori').value = item.kategori || '';
+            document.getElementById('baglam').value = item.baglam || '';
+            document.getElementById('amac').value = item.amac || '';
+            document.getElementById('sinirlar').value = item.sinirlar || '';
+            document.getElementById('cikti').value = item.cikti || '';
+            document.getElementById('favori').checked = Boolean(item.favori);
+
+            document.getElementById('form-title').textContent = `Kaydı Düzenle (${item.id})`;
+            document.getElementById('submit-btn').textContent = 'Değişiklikleri Güncelle';
+            document.getElementById('cancel-edit-btn').style.display = 'inline-block';
+
+            const formBtn = document.querySelectorAll('.nav-btn')[1];
+            showSection('form-section', formBtn);
+        }
+
+        // Formu sıfırla
+        function resetForm() {
+            document.getElementById('prompt-form').reset();
+            document.getElementById('edit-id').value = '';
+            document.getElementById('form-title').textContent = 'Yeni Prompt Kaydı Ekle';
+            document.getElementById('submit-btn').textContent = 'Kaydet';
+            document.getElementById('cancel-edit-btn').style.display = 'none';
+        }
+
+        // 5. Silme işlemi (Onaylı Delete)
+        function deleteRecord(id) {
+            const onay = confirm(`${id} numaralı kaydı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.`);
+            if (!onay) return;
+
+            let records = getRecords();
+            records = records.filter(r => String(r.id) !== String(id));
+            saveRecords(records);
+            renderAll();
+            showToast('Kayıt başarıyla silindi!');
+        }
+        
+
+        // Sayfa yüklendiğinde çalıştır
+        window.addEventListener('DOMContentLoaded', renderAll);
+    </script>
+</body>
+</html>
